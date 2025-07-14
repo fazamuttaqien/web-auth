@@ -1,4 +1,5 @@
 'use client';
+
 import { ApiResponse, LogActivityType } from '@/types/type';
 import { AdvancedDataTable } from '@/components/organisms/advanced-data-table';
 import { getColumns } from '../_components/table/column';
@@ -41,7 +42,6 @@ export default function LogActivityScreen() {
   };
 
   useEffect(() => {
-    // reset the pagination into 1 every this page is mounted
     setFilter((prev) => ({
       ...prev,
       page: 1,

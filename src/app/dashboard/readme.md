@@ -7,7 +7,6 @@ This folder contains all files related to the **dashboard** section of the app, 
 ## Folder & Naming Conventions
 
 - **`(pages)/` folders**
-
   - These folders **do NOT create routes**.
   - Used to group related files or nested layouts/pages without adding to the URL structure.
   - Example:
@@ -21,7 +20,6 @@ This folder contains all files related to the **dashboard** section of the app, 
     The `(pages)` folder groups page files without creating an extra route segment.
 
 - **`_components/` folders**
-
   - Used for components **local to the current scope** (dashboard, feature, or page).
   - The `_` prefix means the folder is **NOT a route**.
   - Example folders:
@@ -30,7 +28,6 @@ This folder contains all files related to the **dashboard** section of the app, 
     - `create/_components/` — components used only on the create page.
 
 - **Global Components**
-
   - Stored in `app/components/`.
   - These are shared UI components used **across the entire app**, like Buttons, Inputs, Modals, etc.
 

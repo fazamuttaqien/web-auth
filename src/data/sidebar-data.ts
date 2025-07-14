@@ -48,6 +48,11 @@ export const sidebarData: SidebarData = {
           url: '/dashboard/account-management',
           icon: Settings2,
         },
+        {
+          title: 'Request Export',
+          url: '/dashboard/data-request-export',
+          icon: Settings2,
+        },
       ],
     },
   ],

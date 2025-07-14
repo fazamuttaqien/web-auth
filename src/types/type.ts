@@ -201,6 +201,25 @@ export type LogActivityModelType =
   | 'ADMIN'
   | 'ACTION';
 
+export type RequestExportSortType =
+  | 'start_date'
+  | 'end_date'
+  | 'file_type'
+  | 'file_format'
+  | 'status'
+  | 'username';
+
+export type RequestExportType = {
+  id: string | number;
+  start_date: string;
+  end_date: string;
+  file_type: string;
+  file_format: string;
+  status: string;
+  username: string;
+  filename: string;
+};
+
 export type ApiResponse<T> = {
   success: boolean;
   message: string;

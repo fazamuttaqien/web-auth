@@ -25,3 +25,12 @@ export const ROW_FILTER_MODULE = [
   { label: 'Admin', value: 'ADMIN' },
   { label: 'Action', value: 'ACTION' },
 ];
+
+export const ROW_FILTER_REQUEST_EXPORT_MODULE = [
+  { label: 'Start Date', value: 'start_date' },
+  { label: 'End Date', value: 'end_date' },
+  { label: 'Type', value: 'file_type' },
+  { label: 'Format', value: 'file_format' },
+  { label: 'Status', value: 'status' },
+  { label: 'Username', value: 'username' },
+];

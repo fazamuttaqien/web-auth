@@ -4,6 +4,7 @@ import { AxiosError } from 'axios';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import { format, parseISO, parse } from 'date-fns';
+import { useCallback } from 'react';
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -107,3 +108,60 @@ export function formatDate(dateStr: string): string {
 }
 
 export const formatDateLog = (date: Date): string => format(date, 'yyyy-MM-dd');
+
+export const normalizeLink = (raw: string) => {
+  let url = raw.trim().replace(/^\/+/, '');
+  try {
+    const parsed = new URL(url);
+    const tunnelHost = window.location.host; // e.g. "testing-5176.asse.devtunnels.ms"
+    if (parsed.hostname === tunnelHost) {
+      const parts = parsed.pathname.split('/').filter(Boolean);
+      const realDomain = parts.shift();
+      if (realDomain && realDomain.includes('.')) {
+        const rest = parts.join('/');
+        return `https://${realDomain}/${rest}`;
+      }
+    }
+    // if not our tunnel host, just return the absolute href
+    return parsed.href;
+  } catch {
+    //if not absoulte url
+    if (!/^https?:\/\//i.test(url)) {
+      url = 'https://' + url;
+    }
+    return url;
+  }
+};
+
+export const useFileAction = (normalizeLink: (url: string) => string) => {
+  const handleDownload = useCallback(
+    (link: string | Blob, filename = 'file') => {
+      if (!link) return;
+
+      let downloadLink: string;
+      if (typeof link === 'string') {
+        downloadLink = normalizeLink(link);
+      } else {
+        downloadLink = URL.createObjectURL(link);
+      }
+
+      const a = document.createElement('a');
+      a.href = downloadLink;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+
+      if (typeof link !== 'string') {
+        setTimeout(() => URL.revokeObjectURL(downloadLink), 10000);
+      }
+    },
+    [normalizeLink],
+  );
+
+  return { handleDownload };
+};
+
+export const convertFileName = (filename: string): string | null => {
+  return filename ? filename.split('/').pop() || null : null;
+};
