@@ -14,7 +14,8 @@ import { RequestExportSortType } from '@/types/type';
 
 const DataRequestExportFilter = () => {
   const { setFilter, filter } = useRequestExportStore();
-  const [, setFilterType] = useState(filter.sort_by || 'username');
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const [filterType, setFilterType] = useState(filter.sort_by || 'username');
 
   const [inputValue, debouncedValue, setInputValue] = useDebouncedState('', 300);
 
@@ -28,13 +29,15 @@ const DataRequestExportFilter = () => {
   }, [debouncedValue, setFilter]);
 
   const handleSortChange = (value: string) => {
-    setFilter((prev) => ({ ...prev, sortOrder: value }));
+    const sortBy = value === 'asc' ? 'start_date' : 'end_date';
+    setFilter((prev) => ({ ...prev, sort_order: value, sort_by: sortBy as RequestExportSortType }));
   };
 
   const handleTypeChange = (value: string) => {
     setFilterType(value as RequestExportSortType);
     setFilter((prev) => ({ ...prev, sort_by: value as RequestExportSortType, page: 1 }));
   };
+
   const handleRowChange = (value: string | number) => {
     setFilter((prev) => ({ ...prev, size: value }));
   };
