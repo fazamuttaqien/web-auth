@@ -1,0 +1,30 @@
+stages:
+  - build
+  - deploy
+
+build-job:
+  stage: build
+  only:
+    - main
+  tags:
+    - registry
+  script:
+    - docker build -t registry.kecilin.id/tni-au/web-auth:dev
+      --build-arg AUTH_URL=$AUTH_URL
+      --build-arg AUTH_SECRET=$AUTH_SECRET
+      --build-arg NEXTAUTH_SECRET=$NEXTAUTH_SECRET
+      --build-arg AUTH_ALLOWED_HOSTS=$AUTH_ALLOWED_HOSTS
+      --build-arg NEXT_PUBLIC_BASE_PATH=$NEXT_PUBLIC_BASE_PATH
+      --build-arg NEXT_PUBLIC_BASE_URL_API=$NEXT_PUBLIC_BASE_URL_API .
+    - docker push registry.kecilin.id/tni-au/web-auth:dev
+
+deploy-job:
+  stage: deploy
+  only:
+    - main
+  tags:
+    - dev-server-new
+  script:
+    - cd /home/kecilinid/tni-au/docker
+    - docker compose -f fe.yaml pull fe-web-auth
+    - docker compose -f fe.yaml up fe-web-auth -d
