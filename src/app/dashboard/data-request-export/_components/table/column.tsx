@@ -3,9 +3,63 @@
 
 import { CustomColumnDef, RequestExportType } from '@/types/type';
 import { useDownloadFile } from '@/services/data-request-export/action';
-import { convertFileName, normalizeLink, useFileAction } from '@/lib/utils';
-import { useEffect } from 'react';
+import { convertFileName, normalizeLink } from '@/lib/utils';
+
 import { useToast } from '@/hooks/use-toast';
+import { useFileAction } from '@/hooks/use-file-action';
+
+const DownloadAction = ({ filename, status }: { filename: string; status: string }) => {
+  const { toast } = useToast();
+  const { handleDownload } = useFileAction(normalizeLink);
+  const isDownloadable = status === 'SUCCESS' && filename;
+  const downloadMutation = useDownloadFile();
+
+  const handleDownloadClick = () => {
+    if (!isDownloadable) {
+      toast({
+        variant: 'destructive',
+        title: 'Download Unavailable',
+        description: !filename ? 'Invalid filename.' : 'File is not ready for download.',
+      });
+      return;
+    }
+
+    downloadMutation.mutate(
+      { filename },
+      {
+        onSuccess: (data) => {
+          if (data) {
+            handleDownload(data as string | Blob, convertFileName(filename) as string);
+            toast({
+              variant: 'success',
+              title: 'Download Started',
+              description: `File ${convertFileName(filename)} is being downloaded.`,
+            });
+          }
+        },
+        onError: () => {
+          toast({
+            variant: 'destructive',
+            title: 'Download Failed',
+            description: 'Unable to download the file. Please try again.',
+          });
+        },
+      },
+    );
+  };
+
+  return (
+    <button
+      onClick={handleDownloadClick}
+      disabled={!isDownloadable || downloadMutation.isPending}
+      className={`px-3 py-1 rounded text-white transition-colors ${
+        isDownloadable ? 'bg-blue-500 hover:bg-blue-600' : 'bg-gray-400'
+      } disabled:opacity-50`}
+    >
+      {downloadMutation.isPending ? 'Downloading...' : 'Download'}
+    </button>
+  );
+};
 
 export const getColumns = (): CustomColumnDef<RequestExportType, unknown>[] => [
   {
@@ -54,60 +108,8 @@ export const getColumns = (): CustomColumnDef<RequestExportType, unknown>[] => [
   {
     accessorKey: 'operation',
     header: 'Action',
-    cell: ({ row }) => {
-      const { toast } = useToast();
-      const { handleDownload } = useFileAction(normalizeLink);
-
-      const filename = row.original.filename;
-      const status = row.getValue('status') as string;
-      const isDownloadable = status === 'SUCCESS' && filename;
-
-      const { refetch, isFetching, isError, isSuccess, data } = useDownloadFile(
-        { filename },
-        { enabled: false },
-      );
-
-      useEffect(() => {
-        if (isSuccess && data) {
-          handleDownload(data as string | Blob, convertFileName(filename) as string);
-          toast({
-            variant: 'success',
-            title: 'Download Started',
-            description: `File ${convertFileName(filename)} is being downloaded.`,
-          });
-        }
-        if (isError) {
-          toast({
-            variant: 'destructive',
-            title: 'Download Failed',
-            description: 'Unable to download the file. Please try again.',
-          });
-        }
-      }, [isSuccess, isError, data, filename, handleDownload, toast]);
-
-      const handleDownloadClick = () => {
-        if (!isDownloadable) {
-          toast({
-            variant: 'destructive',
-            title: 'Download Unavailable',
-            description: !filename ? 'Invalid filename.' : 'File is not ready for download.',
-          });
-          return;
-        }
-        refetch();
-      };
-
-      return (
-        <button
-          onClick={handleDownloadClick}
-          disabled={!isDownloadable || isFetching}
-          className={`px-3 py-1 rounded text-white transition-colors ${
-            isDownloadable ? 'bg-blue-500 hover:bg-blue-600' : 'bg-gray-400'
-          } disabled:opacity-50`}
-        >
-          {isFetching ? 'Downloading...' : 'Download'}
-        </button>
-      );
-    },
+    cell: ({ row }) => (
+      <DownloadAction filename={row.original.filename} status={row.getValue('status') as string} />
+    ),
   },
 ];

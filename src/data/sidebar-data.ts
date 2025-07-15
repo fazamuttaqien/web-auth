@@ -49,7 +49,7 @@ export const sidebarData: SidebarData = {
           icon: Settings2,
         },
         {
-          title: 'Request Export',
+          title: 'Data Request Export',
           url: '/dashboard/data-request-export',
           icon: Settings2,
         },
