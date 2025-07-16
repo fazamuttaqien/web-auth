@@ -4,6 +4,8 @@ import { AxiosError } from 'axios';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import { format, parseISO, parse } from 'date-fns';
+import { toZonedTime } from 'date-fns-tz';
+import { id } from 'date-fns/locale';
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -135,3 +137,35 @@ export const normalizeLink = (raw: string) => {
 export const convertFileName = (filename: string): string | null => {
   return filename ? filename.split('/').pop() || null : null;
 };
+
+export function convertDateStringToGMT7(dateStr: string, separator: '/' | '-' = '/'): string {
+  const parts = dateStr.split(' - ');
+  if (parts.length !== 2) {
+    return dateStr;
+  }
+  const datePart = parts[0]; // "11/07/2025"
+  const timePart = parts[1]; // "03:48:23"
+
+  const dateComponents = datePart.split('/'); // ["11", "07", "2025"]
+  const timeComponents = timePart.split(':'); // ["03", "48", "23"]
+
+  if (dateComponents.length !== 3 || timeComponents.length !== 3) {
+    return dateStr; // Format tidak valid
+  }
+
+  const day = parseInt(dateComponents[0], 10);
+  const month = parseInt(dateComponents[1], 10);
+  const year = parseInt(dateComponents[2], 10);
+  const hour = parseInt(timeComponents[0], 10);
+  const minute = parseInt(timeComponents[1], 10);
+  const second = parseInt(timeComponents[2], 10);
+
+  const utcDate = new Date(Date.UTC(year, month - 1, day, hour, minute, second));
+
+  const timeZone = 'Asia/Jakarta';
+  const zonedDate = toZonedTime(utcDate, timeZone);
+
+  return format(zonedDate, `d${separator}MM${separator}y - HH:mm:ss`, {
+    locale: id,
+  });
+}

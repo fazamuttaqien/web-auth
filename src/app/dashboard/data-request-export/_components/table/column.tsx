@@ -3,7 +3,7 @@
 
 import { CustomColumnDef, RequestExportType } from '@/types/type';
 import { useDownloadFile } from '@/services/data-request-export/action';
-import { convertFileName, normalizeLink } from '@/lib/utils';
+import { convertFileName, normalizeLink, convertDateStringToGMT7 } from '@/lib/utils';
 
 import { useToast } from '@/hooks/use-toast';
 import { useFileAction } from '@/hooks/use-file-action';
@@ -12,7 +12,7 @@ const DownloadAction = ({ filename, status }: { filename: string; status: string
   const { toast } = useToast();
   const { handleDownload } = useFileAction(normalizeLink);
   const isDownloadable = status === 'SUCCESS' && filename;
-  const downloadMutation = useDownloadFile();
+  const { mutate, isPending } = useDownloadFile();
 
   const handleDownloadClick = () => {
     if (!isDownloadable) {
@@ -24,7 +24,7 @@ const DownloadAction = ({ filename, status }: { filename: string; status: string
       return;
     }
 
-    downloadMutation.mutate(
+    mutate(
       { filename },
       {
         onSuccess: (data) => {
@@ -51,12 +51,12 @@ const DownloadAction = ({ filename, status }: { filename: string; status: string
   return (
     <button
       onClick={handleDownloadClick}
-      disabled={!isDownloadable || downloadMutation.isPending}
+      disabled={!isDownloadable || isPending}
       className={`px-3 py-1 rounded text-white transition-colors ${
         isDownloadable ? 'bg-blue-500 hover:bg-blue-600' : 'bg-gray-400'
       } disabled:opacity-50`}
     >
-      {downloadMutation.isPending ? 'Downloading...' : 'Download'}
+      {isPending ? 'Downloading...' : 'Download'}
     </button>
   );
 };
@@ -75,14 +75,18 @@ export const getColumns = (): CustomColumnDef<RequestExportType, unknown>[] => [
     accessorKey: 'request_datetime',
     header: 'Start Date',
     cell: ({ row }) => (
-      <div className="capitalize truncate my-2">{row.getValue('request_datetime')}</div>
+      <div className="capitalize truncate my-2">
+        {convertDateStringToGMT7(row.getValue('request_datetime') as string)}
+      </div>
     ),
   },
   {
     accessorKey: 'ready_datetime',
     header: 'End Date',
     cell: ({ row }) => (
-      <div className="capitalize truncate my-2">{row.getValue('ready_datetime')}</div>
+      <div className="capitalize truncate my-2">
+        {convertDateStringToGMT7(row.getValue('ready_datetime') as string)}
+      </div>
     ),
   },
   {
